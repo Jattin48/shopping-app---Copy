@@ -2,6 +2,7 @@
 const mongoose = require("mongoose");
 const Product = require("./models/Product");
 
+// MongoDB connection URI
 const MONGODB_URI = "mongodb://localhost:27017/shopping_app";
 
 const products = [
