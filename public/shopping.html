@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shopping App</title>
+  <link rel="stylesheet" href="shopping.css" />
+</head>
+<body>
+  <header>
+    <div class="logo">🛒 Shopping App</div>
+    <nav>
+      <ul>
+        <li><a href="shopping.html">Home</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="signup.html">Sign Up</a></li>
+        <li><a href="signin.html">Sign In</a></li>
+        <li><a href="#" id="logoutLink" style="display:none;">Logout</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="product-grid" id="productGrid">
+      <h2>Loading products...</h2>
+    </section>
+  </main>
+
+  <script>
+    // Show/Hide Logout link
+    const logoutLink = document.getElementById("logoutLink");
+    const userId = localStorage.getItem("userId");
+    if (userId) {
+      logoutLink.style.display = "inline";
+      logoutLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        localStorage.removeItem("userId");
+        alert("Logged out");
+        window.location.reload();
+      });
+    }
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
