@@ -2,7 +2,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
-
+const connectDB = require('./config/db.js');
 const User = require("./models/User");
 const Product = require("./models/Product");
 const Cart = require("./models/Cart");
@@ -13,52 +13,18 @@ const port = 8080;
 // ---------- Middleware ----------
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public"))); // serve frontend files
-
+app.use(cors())
 // ---------- DB Connection ----------
-mongoose
-  .connect("mongodb://localhost:27017/shopping_app")
-  .then(() => console.log("✅ MongoDB connected"))
-  .catch((err) => console.error("❌ MongoDB connection error:", err));
+// mongoose
+//   .connect(process.env.MONGODB_URI || "mongodb://localhost:27017/shopping_app")
+//   .then(() => console.log("✅ MongoDB connected"))
+//   .catch((err) => console.error("❌ MongoDB connection error:", err));
+connectDB();
 
 // ---------- Auth Routes ----------
-app.post("/api/signup", async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-
-    if (!name?.trim() || !email?.trim() || !password?.trim()) {
-      return res.status(400).json({ message: "All fields are required" });
-    }
-
-    const exists = await User.findOne({ email });
-    if (exists) return res.status(400).json({ message: "User already exists" });
-
-    const user = new User({ name, email, password }); // (Plain text for simplicity)
-    await user.save();
-    return res.status(201).json({ message: "Signup successful", user });
-  } catch (err) {
-    console.error("Signup error:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
-  }
-});
-
-app.post("/api/signin", async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    if (!email?.trim() || !password?.trim()) {
-      return res.status(400).json({ message: "Email and password are required" });
-    }
-
-    const user = await User.findOne({ email, password });
-    if (!user) return res.status(401).json({ message: "Invalid credentials" });
-
-    return res.status(200).json({ message: "Login successful", user });
-  } catch (err) {
-    console.error("Login error:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
-  }
-});
-
+  app.use('/api', globalLimiter);
+  app.use('/api/auth', authLimiter, require('./routes/authRoutes'));
+  app.use('/api/admin', require('./routes/adminRoutes'));
 // ---------- Product Routes ----------
 app.get("/api/products", async (_req, res) => {
   try {
